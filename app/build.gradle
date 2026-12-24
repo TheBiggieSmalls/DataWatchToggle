@@ -7,3 +7,7 @@ android {
     signingConfigs { fixed { storeFile file('key.p12'); storeType 'pkcs12'; storePassword 'datawatch'; keyAlias 'app'; keyPassword 'datawatch' } }
     buildTypes { debug { signingConfig signingConfigs.fixed } }
 }
+dependencies {
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+    implementation 'androidx.wear.watchface:watchface-complications-data-source:1.2.1'
+}

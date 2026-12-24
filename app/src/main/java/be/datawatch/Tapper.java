@@ -49,8 +49,9 @@ public class Tapper extends AccessibilityService {
                     if (button.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
                         getSharedPreferences("s", 0).edit().putBoolean("on", wasOff).apply();
                         notifyState(this);
+                        DataComplication.refresh(this);
                         say(wasOff ? "Data aan" : "Data uit");
-                        handler.postDelayed(() -> performGlobalAction(GLOBAL_ACTION_HOME), 1200);
+                        handler.postDelayed(() -> performGlobalAction(GLOBAL_ACTION_HOME), 900);
                         return;
                     }
                 } else performGlobalAction(GLOBAL_ACTION_BACK);
@@ -83,14 +84,18 @@ public class Tapper extends AccessibilityService {
 
     static void notifyState(Context c) {
         NotificationManager m = c.getSystemService(NotificationManager.class);
-        m.createNotificationChannel(new NotificationChannel("data", "Data-knop", NotificationManager.IMPORTANCE_LOW));
+        NotificationChannel ch = new NotificationChannel("knop", "Data-knop", NotificationManager.IMPORTANCE_DEFAULT);
+        ch.setSound(null, null);
+        ch.enableVibration(false);
+        m.createNotificationChannel(ch);
         boolean on = c.getSharedPreferences("s", 0).getBoolean("on", false);
         PendingIntent tap = PendingIntent.getActivity(c, 0,
             new Intent(c, Main.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE);
-        m.notify(1, new Notification.Builder(c, "data")
+        m.notify(1, new Notification.Builder(c, "knop")
             .setSmallIcon(R.drawable.ic_data)
             .setContentTitle(on ? "Data: AAN" : "Data: UIT")
-            .setOngoing(true)
+            .setLocalOnly(true)
+            .setOnlyAlertOnce(true)
             .setContentIntent(tap)
             .addAction(new Notification.Action.Builder(null, on ? "Zet uit" : "Zet aan", tap).build())
             .build());
